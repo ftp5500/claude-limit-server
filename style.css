@@ -1,0 +1,256 @@
+/* =====================================================
+   Claude Usage Monitor — Neumorphic Dark Panel
+   ===================================================== */
+
+/* ── Wrapper (positioning anchor) ── */
+#claude-usage-panel {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 2147483647;
+    font-family: 'Oxanium', 'Segoe UI', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: none; /* children re-enable as needed */
+}
+
+/* ── Floating toggle button ── */
+#cup-toggle {
+    pointer-events: all;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #1c1f2e;
+    box-shadow: 6px 6px 12px #11131e, -6px -6px 12px #252b40;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+    outline: none;
+    position: relative;
+}
+
+#cup-toggle:hover {
+    box-shadow: 8px 8px 16px #11131e, -8px -8px 16px #252b40;
+}
+
+#cup-toggle:active {
+    box-shadow: inset 4px 4px 8px #11131e, inset -4px -4px 8px #252b40;
+    transform: scale(0.94);
+}
+
+#cup-toggle.cup-warn {
+    box-shadow: 6px 6px 12px #11131e, -6px -6px 12px #252b40,
+                0 0 16px rgba(245, 158, 11, 0.35);
+}
+
+.cup-icon {
+    font-size: 18px;
+    line-height: 1;
+    transition: opacity 0.2s;
+}
+
+.cup-badge {
+    font-size: 9px;
+    font-weight: 700;
+    color: #4a5270;
+    letter-spacing: 0.3px;
+    line-height: 1;
+    transition: color 0.2s;
+}
+
+#cup-toggle.cup-warn .cup-badge {
+    color: #f59e0b;
+    text-shadow: 0 0 6px rgba(245, 158, 11, 0.6);
+}
+
+/* ── Expanded card ── */
+#cup-card {
+    pointer-events: all;
+    width: 256px;
+    background: #1c1f2e;
+    border-radius: 20px;
+    box-shadow: 10px 10px 20px #11131e, -10px -10px 20px #252b40;
+    padding: 14px 14px 12px;
+    transform-origin: bottom right;
+
+    /* hidden state */
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.34,1.4,0.64,1);
+}
+
+#cup-card.cup-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+}
+
+/* card header */
+.cup-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.cup-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #dde3f0;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+}
+
+.cup-close {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #1c1f2e;
+    box-shadow: 3px 3px 6px #11131e, -3px -3px 6px #252b40;
+    border: none;
+    color: #4a5270;
+    font-size: 10px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: color 0.15s, box-shadow 0.15s;
+    outline: none;
+    font-family: inherit;
+}
+
+.cup-close:hover { color: #dde3f0; }
+
+.cup-close:active {
+    box-shadow: inset 2px 2px 4px #11131e, inset -2px -2px 4px #252b40;
+}
+
+/* ── Metric rows ── */
+#cup-rows { display: flex; flex-direction: column; gap: 9px; }
+
+.cup-row {}
+
+.cup-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+}
+
+.cup-name {
+    font-size: 11px;
+    color: #6b7494;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 170px;
+}
+
+.cup-pct {
+    font-size: 12px;
+    font-weight: 700;
+    color: #dde3f0;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+}
+
+.cup-row.cup-high .cup-name { color: #f59e0b; }
+.cup-row.cup-high .cup-pct  { color: #f59e0b; text-shadow: 0 0 8px rgba(245,158,11,0.5); }
+
+/* progress track */
+.cup-bar-track {
+    height: 5px;
+    border-radius: 10px;
+    background: #171a26;
+    box-shadow: inset 2px 2px 4px #0e1018, inset -2px -2px 4px #1e2236;
+    overflow: hidden;
+}
+
+/* progress fill */
+.cup-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    width: var(--pct, 0%);
+    background: #3b4363;
+    transition: width 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.cup-row.cup-high .cup-bar-fill {
+    background: #f59e0b;
+    box-shadow: 0 0 6px rgba(245,158,11,0.55);
+}
+
+/* reset time */
+.cup-reset {
+    font-size: 9.5px;
+    color: #35394f;
+    margin-top: 3px;
+    letter-spacing: 0.2px;
+}
+
+.cup-row.cup-high .cup-reset { color: #7a5e20; }
+
+/* ── Footer ── */
+.cup-foot {
+    margin-top: 11px;
+    padding-top: 9px;
+    border-top: 1px solid #1f2336;
+    font-size: 9.5px;
+    color: #35394f;
+    text-align: center;
+    letter-spacing: 0.4px;
+}
+
+/* ── Loading / error states ── */
+.cup-loading {
+    font-size: 11px;
+    color: #4a5270;
+    text-align: center;
+    padding: 8px 0;
+    letter-spacing: 0.4px;
+}
+
+/* ── Toast (fixed, separate from panel) ── */
+#claude-usage-alert-toast {
+    position: fixed;
+    bottom: 76px;
+    right: 16px;
+    z-index: 2147483647;
+    max-width: 280px;
+    background: #1c1f2e;
+    color: #dde3f0;
+    padding: 14px 16px;
+    border-radius: 18px;
+    box-shadow: 10px 10px 20px #11131e, -10px -10px 20px #252b40,
+                0 0 20px rgba(245,158,11,0.2);
+    font-family: 'Oxanium', 'Segoe UI', sans-serif;
+    font-size: 13px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

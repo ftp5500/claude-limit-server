@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>Claude Helper</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" >
+  <style>
+    :root {
+      --bg:         #171a26;
+      --surface:    #1c1f2e;
+      --sh-dark:    #11131e;
+      --sh-light:   #252b40;
+      --accent:     #f59e0b;
+      --accent-dim: rgba(245,158,11,0.12);
+      --accent-glow:rgba(245,158,11,0.45);
+      --text:       #dde3f0;
+      --muted:      #4a5270;
+      --success:    #10b981;
+      --error:      #ef4444;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      width: 300px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Oxanium', sans-serif;
+      padding: 20px 18px 18px;
+      direction: rtl;
+      text-align: right;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .header-text .title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.4px;
+    }
+
+    .header-text .subtitle {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--surface);
+      box-shadow: 5px 5px 10px var(--sh-dark), -5px -5px 10px var(--sh-light);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    /* ── Gauge card ── */
+    .gauge-card {
+      background: var(--surface);
+      border-radius: 22px;
+      box-shadow: 9px 9px 18px var(--sh-dark), -9px -9px 18px var(--sh-light);
+      padding: 20px 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .gauge-card-label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 136px;
+      height: 136px;
+    }
+
+    .gauge-wrap svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: var(--sh-dark);
+      stroke-width: 9;
+    }
+
+    .gauge-bg-ring {
+      fill: none;
+      stroke: var(--sh-light);
+      stroke-width: 9;
+      opacity: 0.25;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke: url(#gaugeGradient);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 326.73;
+      stroke-dashoffset: 65.35; /* 80% default */
+      filter: drop-shadow(0 0 7px var(--accent-glow));
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* glow ring behind fill */
+    .gauge-glow {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-dasharray: 326.73;
+      stroke-dashoffset: 65.35;
+      opacity: 0.07;
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+
+    .gauge-value {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      text-shadow: 0 0 24px var(--accent-glow);
+      transition: color 0.3s;
+    }
+
+    .gauge-unit {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: 1px;
+    }
+
+    /* ── Input card ── */
+    .input-card {
+      background: var(--surface);
+      border-radius: 22px;
+      box-shadow: 9px 9px 18px var(--sh-dark), -9px -9px 18px var(--sh-light);
+      padding: 16px 16px 14px;
+      margin-bottom: 12px;
+    }
+
+    .input-card-label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-bottom: 11px;
+      display: block;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-wrap {
+      flex: 1;
+      position: relative;
+    }
+
+    #claudeUsageThreshold {
+      width: 100%;
+      background: var(--bg);
+      border: none;
+      border-radius: 13px;
+      box-shadow:
+        inset 5px 5px 10px var(--sh-dark),
+        inset -5px -5px 10px var(--sh-light);
+      color: var(--text);
+      font-family: 'Oxanium', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 10px 36px 10px 12px;
+      outline: none;
+      text-align: center;
+      direction: ltr;
+      transition: box-shadow 0.2s, color 0.2s;
+    }
+
+    #claudeUsageThreshold:focus {
+      box-shadow:
+        inset 5px 5px 10px var(--sh-dark),
+        inset -5px -5px 10px var(--sh-light),
+        0 0 0 2px var(--accent-dim);
+      color: var(--accent);
+    }
+
+    #claudeUsageThreshold::placeholder { color: var(--muted); }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .percent-badge {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+      pointer-events: none;
+      transition: color 0.2s;
+    }
+
+    #claudeUsageThreshold:focus ~ .percent-badge { color: var(--accent); }
+
+    /* ── Save button ── */
+    #saveClaudeUsageThreshold {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: none;
+      border-radius: 14px;
+      box-shadow: 6px 6px 12px var(--sh-dark), -6px -6px 12px var(--sh-light);
+      color: var(--accent);
+      font-family: 'Oxanium', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 11px 14px;
+      letter-spacing: 0.6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    #saveClaudeUsageThreshold:hover {
+      color: var(--text);
+      box-shadow: 7px 7px 14px var(--sh-dark), -7px -7px 14px var(--sh-light);
+    }
+
+    #saveClaudeUsageThreshold:active {
+      box-shadow: inset 4px 4px 9px var(--sh-dark), inset -4px -4px 9px var(--sh-light);
+      transform: scale(0.96);
+      color: var(--accent);
+    }
+
+    /* ── Status message ── */
+    #claudeUsageThresholdStatus {
+      font-size: 11px;
+      text-align: center;
+      margin-top: 10px;
+      min-height: 16px;
+      letter-spacing: 0.4px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #claudeUsageThresholdStatus.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(to left, transparent, var(--sh-light) 40%, var(--sh-light) 60%, transparent);
+      margin-bottom: 11px;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      line-height: 1.6;
+    }
+
+    .footer .accent { color: var(--accent); font-weight: 700; padding:4px ; }
+
+    /* ── Range hint pills ── */
+    .hint-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .hint-pill {
+      background: var(--bg);
+      border-radius: 20px;
+      box-shadow: 3px 3px 6px var(--sh-dark), -3px -3px 6px var(--sh-light);
+      font-size: 10px;
+      color: var(--muted);
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: color 0.15s, box-shadow 0.15s;
+      letter-spacing: 0.3px;
+    }
+
+    .hint-pill:hover { color: var(--accent); }
+
+    .hint-pill:active {
+      box-shadow: inset 2px 2px 5px var(--sh-dark), inset -2px -2px 5px var(--sh-light);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-text">
+      <div class="title">Claude Helper</div>
+      <div class="subtitle">مراقب الاستهلاك</div>
+    </div>
+    <div class="logo">⚡</div>
+  </div>
+
+  <!-- Gauge -->
+  <div class="gauge-card">
+    <div class="gauge-card-label">حد التنبيه الحالي</div>
+    <div class="gauge-wrap">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%"   stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <circle class="gauge-track"   cx="60" cy="60" r="52"/>
+        <circle class="gauge-bg-ring" cx="60" cy="60" r="52"
+                stroke-dasharray="326.73" stroke-dashoffset="0"/>
+        <circle class="gauge-glow"  id="gaugeGlow"  cx="60" cy="60" r="52"/>
+        <circle class="gauge-fill"  id="gaugeFill"  cx="60" cy="60" r="52"/>
+      </svg>
+      <div class="gauge-center">
+        <div class="gauge-value" id="gaugeValue">80</div>
+        <div class="gauge-unit">%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-card">
+    <label class="input-card-label" for="claudeUsageThreshold">تعديل النسبة</label>
+    <div class="input-row">
+      <div class="input-wrap">
+        <span class="percent-badge">%</span>
+        <input
+          id="claudeUsageThreshold"
+          type="number"
+          min="1"
+          max="100"
+          placeholder="80"
+        >
+
+      </div>
+      <button id="saveClaudeUsageThreshold">حفظ ✓</button>
+    </div>
+    <div id="claudeUsageThresholdStatus"></div>
+  </div>
+
+  <!-- Quick presets -->
+  <div class="hint-row">
+    <div class="hint-pill" data-val="60">60%</div>
+    <div class="hint-pill" data-val="70">70%</div>
+    <div class="hint-pill" data-val="80">80%</div>
+    <div class="hint-pill" data-val="90">90%</div>
+  </div>
+
+  <div class="divider" style="margin-top:12px;"></div>
+
+  <div class="footer">
+    سيتم تنبيهك عند تجاوز
+    <span>%</span><span class="accent" id="footerThreshold">  80</span>
+    من الاستهلاك
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
